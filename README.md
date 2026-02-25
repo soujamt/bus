@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🚌 Next Bus App
 
-## Getting Started
+**Next Bus App** es un sistema de monitoreo en tiempo real y gestión administrativa de flotas de buses públicos. Permite tanto a administradores como a los usuarios finales rastrear la posición, el historial y el estado de las unidades de transporte asignadas a diversas rutas en la ciudad.
 
-First, run the development server:
+![Project Status](https://img.shields.io/badge/status-active-success.svg)
+![Framework](https://img.shields.io/badge/Next.js-16.1_Turbopack-black?logo=next.js)
+![Database](https://img.shields.io/badge/Prisma-ORM-1B222D?logo=prisma)
+![Styling](https://img.shields.io/badge/Tailwind-CSS-38B2AC?logo=tailwind-css)
+
+---
+
+## 🔥 Características Principales
+
+- **Mapa Público en Tiempo Real (`/`)**: Visualiza en vivo en un mapa interactivo la ubicación de todo el transporte público que esté activo (estado `EN_RUTA`).
+- **Dashboard Administrativo (`/dashboard`)**: Manejo integral de los datos del sistema usando el App Sidebar.
+  - Métricas rápidas mediante conteos dinámicos en vivo.
+  - **Gestión de Rutas**: Crear, ver, editar y eliminar recorridos de la ciudad.
+  - **Gestión de Unidades**: Altas de buses, asignación a rutas, declaración de horarios de salida y estado (`PARADO`, `EN_RUTA`, `FINALIZADO`).
+- **Edición Fluida (Shadcn Modals)**: Toda la gestión del CRUD se da dentro de la aplicación sin perder el contexto gracias a los diálogos modales nativos de Shadcn apoyados fuertemente en `@base-ui`.
+- **Modo Oscuro/Claro**: Integrado con soporte de guardado local de persistencia (`next-themes`).
+
+## 🛠️ Stack Tecnológico
+
+- **Framework**: [Next.js](https://nextjs.org/) (App Router)
+- **UI Components**: [Shadcn UI](https://ui.shadcn.com/) (Construido en Radix Primitives & Base UI)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Database ORM**: [Prisma Studio / Client](https://www.prisma.io/)
+- **Database Provider**: [PostgreSQL](https://www.postgresql.org/)
+- **Icons**: [@phosphor-icons/react](https://phosphoricons.com/)
+
+---
+
+## 🚀 Guía Rápida de Instalación
+
+Asegúrate de tener un servidor **PostgreSQL** corriendo en tu local (o nube) y las herramientas `node` (versión 18+) y `pnpm` instaladas globalmente.
+
+### 1. Clonar y Configurar Entorno
+
+Clona este repositorio o navega a la carpeta y configura la base de datos copiando la plantilla del entorno:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Copiar el archivo de entorno de ejemplo
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre `.env` en tu editor preferido y ajusta la variable `DATABASE_URL` con las credenciales de tu propio PostgreSQL.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2. Instalar Dependencias
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Dado que el proyecto gestiona sus dependencias optimizadamente mediante **pnpm**:
 
-## Learn More
+```bash
+pnpm install
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 3. Sincronizar Base de Datos (Prisma)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Crea las tablas, las relaciones y aplica todos los esquemas (`schema.prisma`) directamente en tu entorno PostgreSQL:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+# Sincroniza el esquema hacia la base de datos
+npx prisma db push
 
-## Deploy on Vercel
+# (Opcional) Si quieres ver tu BD vía GUI
+npx prisma studio
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4. Arrancar el Servidor
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Inicia el proyecto en modo desarrollo con soporte reactivo (Turbopack):
+
+```bash
+pnpm dev
+```
+
+La aplicación estará lista para usarse escuchando en [http://localhost:3000](http://localhost:3000).
+Para ir directo al panel, visita [http://localhost:3000/dashboard](http://localhost:3000/dashboard).
+
+---
+
+## 📂 Visión Rápida de Base de Datos
+
+La arquitectura principal del Prisma Schema usa 3 tablas relacionales:
+
+- **`tbl_ruta`**: Administra catálogo de recorridos `[1]`.
+- **`tbl_bus`**: Administra unidades asociadas `[N]` (foráneas) a las rutas.
+- **`tbl_ubca`**: Tabla especializada para el historial inmutable de movimientos (lat/lng) de capa física de los buses.
