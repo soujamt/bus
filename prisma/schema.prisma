@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model tbl_ruta {
+  id_ruta      String    @id @default(uuid())
+  nombre_ruta  String
+  origen_ruta  String
+  destin_ruta  String
+  creado_ruta  DateTime  @default(now())
+
+  // Relaciones
+  buses        tbl_bus[]
+}
+
+model tbl_bus {
+  id_bus       String    @id @default(uuid())
+  placa_bus    String    @unique
+  modelo_bus   String?
+  estado_bus   EstadoBus @default(PARADO) // EN_RUTA, PARADO, FINALIZADO
+  hora_sali    DateTime? // Hora programada de salida
+  creado_bus   DateTime  @default(now())
+
+  // Relación con la ruta actual asignada (opcional, puede estar sin ruta temporalmente)
+  fk_ruta      String?
+  ruta         tbl_ruta? @relation(fields: [fk_ruta], references: [id_ruta])
+
+  // Relaciones
+  ubicaciones  tbl_ubca[] // Ubicaciones históricas y actuales
+}
+
+enum EstadoBus {
+  EN_RUTA
+  PARADO
+  FINALIZADO
+}
+
+model tbl_ubca {
+  id_ubca      String   @id @default(uuid())
+  lat_ubca     Float    // Latitud
+  lng_ubca     Float    // Longitud
+  rumb_ubca    Float?   // Hacia dónde apunta (heading) para mostrar el bus girado en el mapa
+  time_ubca    DateTime @default(now()) // Cuándo se reportó
+
+  // Relación con el bus
+  fk_bus       String
+  bus          tbl_bus  @relation(fields: [fk_bus], references: [id_bus], onDelete: Cascade)
+}
+
+model tbl_stop {
+  id_stop      String   @id @default(uuid())
+  nom_stop     String
+  lat_stop     Float
+  lng_stop     Float
+}
